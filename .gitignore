@@ -3,3 +3,10 @@
 .RData
 .Ruserdata
 .positai
+
+# from AgriResp
+*sas7bdat
+*epidf*
+output/county_sim_*.csv
+private*
+.DS_Store
