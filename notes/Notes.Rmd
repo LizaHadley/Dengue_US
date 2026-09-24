@@ -1,0 +1,9 @@
+---
+title: "Dengue_US Notes doc"
+output: html_document
+date: "2026-09-24"
+---
+
+## 24th Sept 2026
+
+Setting up repo and pulling (cloning) from Stephen's AgriResp repo.
