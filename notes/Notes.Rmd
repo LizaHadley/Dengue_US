@@ -4,6 +4,20 @@ output: html_document
 date: "2026-09-24"
 ---
 
-## 24th Sept 2026
+## 24th Sept 2026 – LH
 
 Setting up repo and pulling (cloning) from Stephen's AgriResp repo.
+
+## 25th Sept
+
+Reviewed existing model structures for Dengue (notes here: <https://docs.google.com/document/d/1l_ul36BmbVRKUgkrqB6yioiyC0xDGnFnYF8qmXkpnHY/edit?usp=sharing>), and settled on the following options for a rough first pass:
+
+- Single serotype; host and vector (SEIR and SEI - Zhang eqn 2.1 <https://doi.org/10.1016/j.idm.2019.12.004>)
+
+  - “The first three equations of (2.1) is a classic SEIR model except that the virus is transmitted by mosquito bites so I_h in the S_h equation is replaced by I_v.”
+
+- Multiple serotypes; host only (4x SIR - O'Reilly <https://doi.org/10.1186/s12916-019-1396-4>)
+
+- Something in-between (SIC/R and SI, two serogroups - Alpey <https://doi.org/10.1371/journal.pone.0025384>)
+
+Let's go for the single serotype model to get things set up (i.e. assuming only one strain is introduced/takes off).
