@@ -24,7 +24,7 @@ check_setup()                    # Will report any missing components
 source('code/AgriResp_run_analysis.R')
 ```
 
-This orchestrates: `setup.R` → `summarystats.R` → `calibrate_model.R` → `parameters.R` → `simulate_regional.R` (×12 parameter sets) → `sensitivity_analysis.R` → `crop_calendars.R`
+This orchestrates: `AgriResp_setup.R` → `AgriResp_summarystats.R` → `AgriResp_calibrate_model.R` → `AgriResp_parameters.R` → `AgriResp_simulate_regional.R` (×12 parameter sets) → `AgriResp_sensitivity_analysis.R` → `AgriResp_crop_calendars.R`
 
 **Run individual components:**
 ```r
@@ -46,9 +46,9 @@ Central configuration file containing all paths, parameters, and settings:
 - `region_map` - NAWS region name/abbreviation mapping
 
 ### Setup Files
-- **`setup.R`** - Consolidated dependency loader; source this once at session start
-- **`setup_check.R`** - Environment validation; run `check_setup()` to verify prerequisites
-- **`utils.R`** - Helper functions with roxygen documentation
+- **`AgriResp_setup.R`** - Consolidated dependency loader; source this once at session start
+- **`AgriResp_setup_check.R`** - Environment validation; run `check_setup()` to verify prerequisites
+- **`AgriResp_utils.R`** - Helper functions with roxygen documentation
 
 ### Disease Models (`code/AgriResp_epimodels.R`)
 Uses the `odin` package to define four progressively complex compartmental models:
@@ -60,10 +60,10 @@ Uses the `odin` package to define four progressively complex compartmental model
 The models implement House & Keeling (2009) household-structured transmission with states compartmentalized by (susceptible, infected, recovered, household size, crowding status).
 
 ### Data Pipeline
-- **`import_acs.R`** - Downloads county-level ACS data via tidycensus API (household size, crowding)
-- **`import_naws.R`** - Processes National Agricultural Workers Survey (SAS file at `data/naws_all.sas7bdat`)
-- **`calibrate_model.R`** - Calibrates beta directly for each target R0; outputs `calibrated_betas` named vector
-- **`simulate.R`** / **`simulate_regional.R`** - Runs epidemic simulations across counties/regions
+- **`AgriResp_import_acs.R`** - Downloads county-level ACS data via tidycensus API (household size, crowding)
+- **`AgriResp_import_naws.R`** - Processes National Agricultural Workers Survey (SAS file at `data/naws_all.sas7bdat`)
+- **`AgriResp_calibrate_model.R`** - Calibrates beta directly for each target R0; outputs `calibrated_betas` named vector
+- **`AgriResp_simulate.R`** / **`AgriResp_simulate_regional.R`** - Runs epidemic simulations across counties/regions
 
 ### Parameter Sets (`code/AgriResp_parameters.R`)
 Defines 14 parameter configurations for one-at-a-time sensitivity analysis across four dimensions:
@@ -78,14 +78,14 @@ Defines 14 parameter configurations for one-at-a-time sensitivity analysis acros
 
 **Key Parameters:**
 
-*Primary SAR parameters (defined in config.R):*
+*Primary SAR parameters (defined in AgriResp_config.R):*
 - `sar_uncrowded` - Baseline secondary attack rate for uncrowded households (20%)
 - `sar_crowded` - Secondary attack rate for crowded households (40%)
 
-*Derived transmission parameters (computed in parameters.R using helpers from utils.R):*
+*Derived transmission parameters (computed in AgriResp_parameters.R using helpers from AgriResp_utils.R):*
 - `tau` - Within-household transmission rate, derived from `sar_uncrowded` using: `tau = SAR * gamma / (1 - SAR)`
 - `tau_boost` - Additional transmission rate for crowded households, computed as the difference between tau_crowded and tau
-- `beta` - Between-household transmission rate, calibrated directly by `calibrate_model.R` and passed to `parameters.R` via `calibrated_betas` (a named vector mapping R0 → beta)
+- `beta` - Between-household transmission rate, calibrated directly by `AgriResp_calibrate_model.R` and passed to `AgriResp_parameters.R` via `calibrated_betas` (a named vector mapping R0 → beta)
 
 *Other epidemiological parameters:*
 - `gamma` - Recovery rate (1/5 = 5-day infectious period)
@@ -116,10 +116,10 @@ Loads all regional simulation outputs and generates comparative summaries:
 ## Key Conventions
 
 - All scripts assume working directory is project root
-- Source `setup.R` at session start to load all dependencies and configuration
-- All configurable values (paths, parameters, years) are in `config.R`
+- Source `AgriResp_setup.R` at session start to load all dependencies and configuration
+- All configurable values (paths, parameters, years) are in `AgriResp_config.R`
 - Simulations use `future.apply::future_lapply()` for parallelization
-- Regional mapping defined in `config.R` (`region_map` tibble)
+- Regional mapping defined in `AgriResp_config.R` (`region_map` tibble)
 - Maximum household size capped at 7; baseline crowding fold-difference = 2
 - Output files include parameter metadata (`parset`, `parset_name`, `sens_type`, `sens_value`)
 - Archived/deprecated code is in `code/_archived/` (not used in current analysis)
