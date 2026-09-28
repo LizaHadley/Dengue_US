@@ -10,7 +10,7 @@
 
 # Load dependencies (skip if already loaded via run_analysis.R)
 if (!exists("paths")) {
-  source('code/setup.R')
+  source('code/AgriResp_setup.R')
 }
 
 # Set up parallel processing
@@ -20,10 +20,10 @@ if (sim_settings$use_parallel) {
 
 # Import data (skip if already loaded)
 if (!exists("naws_data")) {
-  source('code/import_naws.R')
+  source('code/AgriResp_import_naws.R')
 }
 if (!exists("acs_data")) {
-  source('code/import_acs.R')
+  source('code/AgriResp_import_acs.R')
 }
 
 # ==============================================================================

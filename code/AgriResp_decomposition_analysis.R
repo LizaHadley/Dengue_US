@@ -25,11 +25,11 @@
 #   figures/decomposition_attack_rate_ratio.pdf/.png
 # ==============================================================================
 
-if (!exists("paths"))            source("code/setup.R")
-if (!exists("naws_data"))        source("code/import_naws.R")
-if (!exists("acs_data_regional")) source("code/import_acs.R")
-if (!exists("calibrated_betas")) source("code/calibrate_model.R")
-if (!exists("pars_list"))        source("code/parameters.R")
+if (!exists("paths"))            source("code/AgriResp_setup.R")
+if (!exists("naws_data"))        source("code/AgriResp_import_naws.R")
+if (!exists("acs_data_regional")) source("code/AgriResp_import_acs.R")
+if (!exists("calibrated_betas")) source("code/AgriResp_calibrate_model.R")
+if (!exists("pars_list"))        source("code/AgriResp_parameters.R")
 
 library(odin)
 

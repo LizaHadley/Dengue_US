@@ -1,9 +1,9 @@
-# code/setup_check.R
+# code/AgriResp_setup_check.R
 # Environment validation script
 # Run this before analysis to verify all dependencies and data files are in place
 #
 # Usage:
-#   source('code/setup_check.R')
+#   source('code/AgriResp_setup_check.R')
 #   check_setup()              # Full validation with verbose output
 #   check_setup(verbose=FALSE) # Silent validation (errors only)
 
@@ -112,7 +112,7 @@ check_setup <- function(verbose = TRUE) {
   # --------------------------------------------------------------------------
   # Check 6: Working Directory
   # --------------------------------------------------------------------------
-  if (!file.exists("code/config.R")) {
+  if (!file.exists("code/AgriResp_config.R")) {
     errors <- c(errors, paste(
       "Working directory does not appear to be the project root.",
       "Please set your working directory to the project root folder.",
@@ -157,14 +157,14 @@ check_setup <- function(verbose = TRUE) {
 #' @return Invisible TRUE if checks pass
 quick_check <- function() {
   # Check working directory
-  if (!file.exists("code/config.R")) {
+  if (!file.exists("code/AgriResp_config.R")) {
     stop("Please set working directory to project root before running.")
   }
 
 
   # Check Census API key
   if (Sys.getenv("CENSUS_API_KEY") == "") {
-    stop("CENSUS_API_KEY not set. See code/setup_check.R for instructions.")
+    stop("CENSUS_API_KEY not set. See code/AgriResp_setup_check.R for instructions.")
   }
 
   # Check NAWS data

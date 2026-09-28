@@ -31,7 +31,7 @@
 
 # Load dependencies (skip if already loaded via run_analysis.R)
 if (!exists("paths")) {
-  source('code/setup.R')
+  source('code/AgriResp_setup.R')
 }
 
 # compute_p_symp() is defined in utils.R (loaded via setup.R above)

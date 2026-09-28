@@ -1,16 +1,16 @@
-# code/epimodels.R
+# code/AgriResp_epimodels.R
 # Household-structured epidemic model for influenza-agriculture impact analysis
 #
 # This file defines the primary compartmental disease model using the odin
 # package for ODE specification. The model implements the House & Keeling (2008)
 # household-structured transmission framework with two populations and crowding.
 #
-# Note: This file expects code/utils.R to be loaded for helper functions.
-# In practice, source code/setup.R which handles all dependencies.
+# Note: This file expects code/AgriResp_utils.R to be loaded for helper functions.
+# In practice, source code/AgriResp_setup.R which handles all dependencies.
 
 library(tidyverse)
 library(odin)
-source('code/utils.R')
+source('code/AgriResp_utils.R')
 
 # ==============================================================================
 # TWO-POPULATION MODEL WITH CROWDING

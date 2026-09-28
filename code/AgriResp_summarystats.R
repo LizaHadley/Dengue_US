@@ -1,4 +1,4 @@
-# code/summarystats.R
+# code/AgriResp_summarystats.R
 # Summary statistics and descriptive figures for household size and crowding data
 #
 # Compares ACS (county-level) and NAWS (regional) household size distributions
@@ -12,9 +12,9 @@
 # Setup
 # ==============================================================================
 
-if (!exists("paths")) source("code/setup.R")
-if (!exists("naws_data")) source("code/import_naws.R")
-if (!exists("acs_data_regional")) source("code/import_acs.R")
+if (!exists("paths")) source("code/AgriResp_setup.R")
+if (!exists("naws_data")) source("code/AgriResp_import_naws.R")
+if (!exists("acs_data_regional")) source("code/AgriResp_import_acs.R")
 
 # ==============================================================================
 # Combine regional data

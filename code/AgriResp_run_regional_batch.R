@@ -1,7 +1,7 @@
 # ==============================================================================
 # run_regional_batch.R - Parallel execution of all parameter sets
 # ==============================================================================
-# Usage: source('code/run_regional_batch.R')
+# Usage: source('code/AgriResp_run_regional_batch.R')
 #
 # This script runs regional simulations for ALL parameter sets in parallel.
 # It is called by run_analysis.R as part of the main pipeline.
@@ -22,17 +22,17 @@
 
 # Check prerequisites
 if (!exists("pars_list")) {
-  stop("pars_list not found. Please run source('code/parameters.R') first.")
+  stop("pars_list not found. Please run source('code/AgriResp_parameters.R') first.")
 }
 
 cat("  Total parameter sets:", length(pars_list), "\n")
 
 # Import data once (skip if already loaded)
 if (!exists("naws_data")) {
-  source('code/import_naws.R')
+  source('code/AgriResp_import_naws.R')
 }
 if (!exists("acs_data_regional")) {
-  source('code/import_acs.R')
+  source('code/AgriResp_import_acs.R')
 }
 
 # Precompute household state table (constant across all parameter sets)
@@ -60,8 +60,8 @@ run_single_parset <- function(pars, household_states, acs_data_regional, naws_da
   # (compiled odin models can't be passed between R processes)
   library(tidyverse)
   library(odin)
-  source('code/utils.R')
-  source('code/epimodels.R')
+  source('code/AgriResp_utils.R')
+  source('code/AgriResp_epimodels.R')
 
   n_states <- nrow(household_states)
 

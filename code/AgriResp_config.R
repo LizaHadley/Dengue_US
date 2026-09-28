@@ -1,4 +1,4 @@
-# code/config.R
+# code/AgriResp_config.R
 # Centralized configuration for the influenza-agriculture impact analysis
 # All configurable paths, parameters, and settings in one place
 

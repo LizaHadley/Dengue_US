@@ -24,12 +24,12 @@
 
 # Load dependencies (skip if already loaded)
 if (!exists("paths")) {
-  source('code/setup.R')
+  source('code/AgriResp_setup.R')
 }
 
 # Load parameter metadata
 if (!exists("pars_metadata")) {
-  source('code/parameters.R')
+  source('code/AgriResp_parameters.R')
 }
 
 # ==============================================================================

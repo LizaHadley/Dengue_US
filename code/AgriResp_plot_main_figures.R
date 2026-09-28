@@ -18,7 +18,7 @@
 
 # Load dependencies
 if (!exists("paths")) {
-  source('code/setup.R')
+  source('code/AgriResp_setup.R')
 }
 
 cat("\n", rep("=", 60), "\n", sep = "")
@@ -324,8 +324,8 @@ cat(rep("=", 60), "\n\n", sep = "")
 # --- Check that acs_data and naws_data are loaded ---
 if (!exists("acs_data") || !exists("naws_data")) {
   cat("  Loading ACS and NAWS data...\n")
-  source('code/import_acs.R')
-  source('code/import_naws.R')
+  source('code/AgriResp_import_acs.R')
+  source('code/AgriResp_import_naws.R')
 }
 
 # --- Community stats: summarize acs_data per county ---

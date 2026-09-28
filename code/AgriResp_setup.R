@@ -1,8 +1,8 @@
-# code/setup.R
+# code/AgriResp_setup.R
 # Consolidated setup script - source this once at the start of any analysis
 #
 # Usage:
-#   source('code/setup.R')
+#   source('code/AgriResp_setup.R')
 #
 # This will:
 #   1. Load all required packages
@@ -30,7 +30,7 @@ options(tigris_use_cache = TRUE)
 # Load Configuration
 # ==============================================================================
 
-source('code/config.R')
+source('code/AgriResp_config.R')
 
 # ==============================================================================
 # Load Census API Key
@@ -50,8 +50,8 @@ if (nchar(census_key) > 0) {
 # Load Helper Functions and Models
 # ==============================================================================
 
-source('code/utils.R')
-source('code/epimodels.R')
+source('code/AgriResp_utils.R')
+source('code/AgriResp_epimodels.R')
 
 # Derived comorbidity parameters (require comorbidity_pars from config.R)
 p_symp_C <- compute_p_symp(comorbidity_pars$obs_C, comorbidity_pars$or_symp_obesity)
@@ -63,8 +63,8 @@ p_symp_A <- compute_p_symp(comorbidity_pars$obs_A, comorbidity_pars$or_symp_obes
 
 # Set validate = FALSE before sourcing this file to skip validation
 if (!exists("validate") || validate != FALSE) {
-  source('code/setup_check.R')
+  source('code/AgriResp_setup_check.R')
   check_setup(verbose = FALSE)
 }
 
-message("Setup complete. Configuration loaded from code/config.R")
+message("Setup complete. Configuration loaded from code/AgriResp_config.R")

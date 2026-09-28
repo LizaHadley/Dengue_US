@@ -11,7 +11,7 @@
 
 # Load setup if not already loaded (allows standalone use or via setup.R)
 if (!exists("paths")) {
-  source('code/config.R')
+  source('code/AgriResp_config.R')
   library(tidyverse)
   library(haven)
 }

@@ -17,10 +17,10 @@
 # Outputs: output/reff_table.csv (r0, subpop, region, final_size, reff)
 #          printed R0 -> R_eff summary
 #
-# Usage:   Rscript code/compute_reff.R   or   source('code/compute_reff.R')
+# Usage:   Rscript code/AgriResp_compute_reff.R   or   source('code/AgriResp_compute_reff.R')
 # ==============================================================================
 
-if (!exists("paths")) source('code/setup.R')
+if (!exists("paths")) source('code/AgriResp_setup.R')
 
 out_dir <- paths$output_dir
 

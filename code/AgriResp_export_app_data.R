@@ -12,20 +12,20 @@
 #   - app/data/calibrated_betas.csv   (28 rows, R0 x SAR x fold_diff -> beta)
 #
 # Run from project root:
-#   source('code/export_app_data.R')
+#   source('code/AgriResp_export_app_data.R')
 # ==============================================================================
 
 # Load dependencies
 if (!exists("paths")) {
-  source('code/setup.R')
+  source('code/AgriResp_setup.R')
 }
 
 # Import data (skip if already loaded)
 if (!exists("naws_data")) {
-  source('code/import_naws.R')
+  source('code/AgriResp_import_naws.R')
 }
 if (!exists("acs_data_regional")) {
-  source('code/import_acs.R')
+  source('code/AgriResp_import_acs.R')
 }
 
 # ==============================================================================

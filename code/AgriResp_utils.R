@@ -1,4 +1,4 @@
-# code/utils.R
+# code/AgriResp_utils.R
 # Helper functions for the influenza-agriculture impact analysis
 #
 # This file contains documented versions of all utility functions.
@@ -9,7 +9,7 @@
 #   4. Output formatting
 #   5. Miscellaneous
 
-# Note: This file expects code/config.R to be loaded first (via setup.R)
+# Note: This file expects code/AgriResp_config.R to be loaded first (via setup.R)
 # for region_map and other configuration values.
 
 # ==============================================================================

@@ -16,8 +16,8 @@
 #     scenarios. Source: output/crop_impact_r0_comparison.csv
 #
 # Usage:
-#   Rscript code/generate_si_tables.R      # standalone (reads/writes output/)
-#   source('code/generate_si_tables.R')    # or after run_analysis.R
+#   Rscript code/AgriResp_generate_si_tables.R      # standalone (reads/writes output/)
+#   source('code/AgriResp_generate_si_tables.R')    # or after run_analysis.R
 #
 # Outputs: output/table_s3.html, output/table_s4.html, output/table_s6.html
 #

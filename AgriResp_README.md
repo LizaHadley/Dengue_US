@@ -15,29 +15,29 @@ This is an epidemiological modeling project in R that assesses the impact of an 
 **First-time setup:**
 ```r
 renv::restore()                  # Install dependencies
-source('code/setup_check.R')     # Validate environment
+source('code/AgriResp_setup_check.R')     # Validate environment
 check_setup()                    # Will report any missing components
 ```
 
 **Run full analysis from R (working directory must be project root):**
 ```r
-source('code/run_analysis.R')
+source('code/AgriResp_run_analysis.R')
 ```
 
 This orchestrates: `setup.R` → `summarystats.R` → `calibrate_model.R` → `parameters.R` → `simulate_regional.R` (×12 parameter sets) → `sensitivity_analysis.R` → `crop_calendars.R`
 
 **Run individual components:**
 ```r
-source('code/setup.R')           # Load all dependencies and config (do this first)
-source('code/calibrate_model.R') # National-level calibration only
-source('code/simulate.R')        # County-level simulation (default params)
-source('code/simulate_regional.R') # Regional simulation (requires pars object)
-source('code/sensitivity_analysis.R') # Compare results across sensitivity dimensions
+source('code/AgriResp_setup.R')           # Load all dependencies and config (do this first)
+source('code/AgriResp_calibrate_model.R') # National-level calibration only
+source('code/AgriResp_simulate.R')        # County-level simulation (default params)
+source('code/AgriResp_simulate_regional.R') # Regional simulation (requires pars object)
+source('code/AgriResp_sensitivity_analysis.R') # Compare results across sensitivity dimensions
 ```
 
 ## Architecture
 
-### Configuration (`code/config.R`)
+### Configuration (`code/AgriResp_config.R`)
 Central configuration file containing all paths, parameters, and settings:
 - `paths` - File paths for input data and output directories
 - `data_settings` - ACS/Census year settings, NAWS date range
@@ -50,7 +50,7 @@ Central configuration file containing all paths, parameters, and settings:
 - **`setup_check.R`** - Environment validation; run `check_setup()` to verify prerequisites
 - **`utils.R`** - Helper functions with roxygen documentation
 
-### Disease Models (`code/epimodels.R`)
+### Disease Models (`code/AgriResp_epimodels.R`)
 Uses the `odin` package to define four progressively complex compartmental models:
 - `basic_model` - Simple SIR
 - `household_model` - Household-stratified SIR
@@ -65,7 +65,7 @@ The models implement House & Keeling (2009) household-structured transmission wi
 - **`calibrate_model.R`** - Calibrates beta directly for each target R0; outputs `calibrated_betas` named vector
 - **`simulate.R`** / **`simulate_regional.R`** - Runs epidemic simulations across counties/regions
 
-### Parameter Sets (`code/parameters.R`)
+### Parameter Sets (`code/AgriResp_parameters.R`)
 Defines 14 parameter configurations for one-at-a-time sensitivity analysis across four dimensions:
 
 **Sensitivity Dimensions (baseline values in bold):**
@@ -100,7 +100,7 @@ Defines 14 parameter configurations for one-at-a-time sensitivity analysis acros
 - `gamma_0.3333`, `gamma_0.1` - Infectious period sensitivity runs
 - `seed_1`, `seed_3` - Seed target sensitivity runs (1=C only, 3=A only; baseline=2=both)
 
-### Sensitivity Analysis (`code/sensitivity_analysis.R`)
+### Sensitivity Analysis (`code/AgriResp_sensitivity_analysis.R`)
 Loads all regional simulation outputs and generates comparative summaries:
 - Calculates summary statistics (peak prevalence, attack rates, timing)
 - Computes differential metrics (agricultural workers vs community)
