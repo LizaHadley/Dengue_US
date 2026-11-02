@@ -1,4 +1,4 @@
-# code/dengue_utils.R
+# code/utils.R
 # Dengue-specific helper functions: household state-table generation and
 # odin output formatting for the household-structured SEIR (human) / SEI
 # (mosquito) model in code/epimodels.R.

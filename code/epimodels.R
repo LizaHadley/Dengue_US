@@ -8,7 +8,7 @@
 # agricultural workers) sharing one mosquito population, with household-level
 # exposure heterogeneity.
 #
-# Note: This file expects code/dengue_utils.R to be loaded for
+# Note: This file expects code/utils.R to be loaded for
 # generate_household_state_table_dengue() / format_output_*_dengue().
 #
 # This is new, dengue-specific model code. It follows the coding conventions
@@ -21,7 +21,7 @@
 
 library(tidyverse)
 library(odin)
-source('code/dengue_utils.R')
+source('code/utils.R')
 
 # ==============================================================================
 # HOUSEHOLD-STRUCTURED TWO-POPULATION SEIR/SEI MODEL

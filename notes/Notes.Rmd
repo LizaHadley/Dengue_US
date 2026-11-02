@@ -4,13 +4,23 @@ output: html_document
 date: "2026-09-24"
 ---
 
+Note: Other researchers in our team are likely to take this work on in the future; I hence am providing as much detail as possible in this notes doc to aid handover. You can also view the Kissler lab's original respiratory model (AgriResp) at <https://github.com/skissler/AgriResp> and associated Notes doc copied here (notes/AgriResp_notes_Stephen.md).
+
 ## 24th Sept 2026 – LH
 
-Setting up repo and pulling (cloning) from Stephen's AgriResp repo.
+Set up repo and pulled (cloned) from Stephen's AgriResp repo.
+
+Also did some initial thinking on modelling considerations for Dengue:
+
+![](images/clipboard-1721460202.png)
+
+And a version with two human populations (also called 'two-patch'):
+
+![](images/clipboard-2996643492.png){width="433"}
 
 ## 25th Sept
 
-Reviewed existing model structures for Dengue (notes here: <https://docs.google.com/document/d/1l_ul36BmbVRKUgkrqB6yioiyC0xDGnFnYF8qmXkpnHY/edit?usp=sharing>), and settled on the following options for a rough first pass:
+Reviewed existing model structures for Dengue (notes here: <https://docs.google.com/document/d/1l_ul36BmbVRKUgkrqB6yioiyC0xDGnFnYF8qmXkpnHY/edit?usp=sharing>) - the most helpful was a review paper by Ogunlade et al.. I settled on the following options for a rough first pass:
 
 - Single serotype; host and vector (SEIR and SEI - Zhang eqn 2.1 <https://doi.org/10.1016/j.idm.2019.12.004>)
 
@@ -20,4 +30,60 @@ Reviewed existing model structures for Dengue (notes here: <https://docs.google.
 
 - Something in-between (SIC/R and SI, two serogroups - Alpey <https://doi.org/10.1371/journal.pone.0025384>)
 
-Let's go for the single serotype model to get things set up (i.e. assuming only one strain is introduced/takes off).
+Let's go for the single serotype model to get things set up (i.e. assuming only one strain is introduced/takes off). **This choice was made initially for learning purposes**; future researchers on this repo may wish to evaluate if the chosen structure is the most suitable and/or code a new Dengue model structure from scratch.
+
+## 2nd Nov
+
+Claude generated some example model code on Sept 28th which I have not yet reviewed - planning to do that today.
+
+But first lets talk through my plans for the single serotype, host&vector model (SEIR + SEI). In Zhang et al. eqn 2.1 (<https://doi.org/10.1016/j.idm.2019.12.004>), they write out standard model equations as follows:
+
+![](images/clipboard-2195535082.png)
+
+`v` is vector population (female mosquitoes) and `h` is human population. Here W is Wolbachia-infected mosquitoes, which I don't need in my first pass model, so we ignore this line. They have not written out the R eqns but a constant human population is assumed (births=deaths) so R_h can be calculated using N = S+E+I+R (i.e. for humans, dN/dt=0 so dR/dt=-dS/dt - dE/dt - dI/dt). For mosquitoes, we assume no recovery so there is no R_v compartment.
+
+Things to check:
+
+- what assumptions are made for births v deaths in the mosquito population?
+
+  - constant death rate mu_v;
+
+  - Mosquito births are assumed to follow logistic growth (with a carrying capacity) and changes over time as the total number of mosquitoes (N_v) changes - i.e. mosquito population is dependent on availability of resources;
+
+  - birth rate does not equal death rate so N_v is not constant.
+
+  - Q: In the absence of Wolbachia, is N_v still changing over time? In this case, birth rate would equal death rate **if b0 = mu_v** (in the logistic growth function b(N_v)). We could consider this as a simplifying parameter assumption later on if needed.
+
+- mixing assumptions in human pop? mixing assumptions in mosquito pop?
+
+  - mixing within populations does not matter as transmission only occurs **across** populations (e.g. human-to-mosquito or mosquito-to-human);
+
+  - homogeneous mixing assumed?;
+
+  - 'contact' in this setting presumably means 'bites'?
+
+- rewrite the eqns as I want them to be.
+
+Useful parameter values:
+
+- incubation period in humans - approx 3-10 days
+
+- incubation period in mosquitoes - approx 2-15 days
+
+- mosquito average lifespan - approx 8-48 days
+
+- reference: <https://doi.org/10.1371/journal.pone.0050972>
+
+From other explanations in other literature (e.g. <https://doi.org/10.1016/j.jtbi.2014.04.033>), I think we can simplify our model equations in the absence of Wolbachia as follows:
+
+![](images/clipboard-1925870712.png){width="390"}
+
+First questions for tomorrow:
+
+- mixing assumptions in human pop? mixing assumptions in mosquito pop? mixing assumptions between?
+
+- how to accommodate two human populations? (just add a third row of compartments; no interaction between the two human pops)
+
+- what model eqns would be needed for adding household structure and do I want it?
+
+- review Claude conversation from 'Yes please make a plan' onwards.
