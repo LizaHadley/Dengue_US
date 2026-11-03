@@ -82,6 +82,8 @@ First questions for tomorrow:
 
 - how to accommodate two human populations? - just add a third row of compartments; no interaction between the two human pops but both interact with vector.
 
-- what model eqns would be needed for adding household structure and do I want it?
+- what model eqns would be needed for adding household structure and do I want it? - thought through this today.
 
 - review Claude conversation from 'Yes please make a plan' onwards.
+
+Next steps - Any studies that look at household crowding/size as a risk factor for Dengue? Is there an association in the literature?
