@@ -1,6 +1,7 @@
 # Dengue_US
 
 Modelling project for dengue transmission among agricultural workers in the United States.
+See `notes/Notes.Rmd` for all progress.
 
 ## Structure
 

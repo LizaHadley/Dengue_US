@@ -82,8 +82,16 @@ First questions for tomorrow:
 
 - how to accommodate two human populations? - just add a third row of compartments; no interaction between the two human pops but both interact with vector.
 
-- what model eqns would be needed for adding household structure and do I want it? - thought through this today.
-
-- review Claude conversation from 'Yes please make a plan' onwards.
+- what model eqns would be needed for adding household structure and do I want it? - I thought through this today. An extra term for within-household transmission can be easily applied to the SIR equations, following ideas of [House et al., 2008](https://doi.org/10.1016/j.mbs.2008.01.011). See workings below.
 
 Next steps - Any studies that look at household crowding/size as a risk factor for Dengue? Is there an association in the literature?
+
+## 9th Nov - household-structured models
+
+Today I worked through Thomas House's first paper on how to add household-structure to a standard compartmental SIR model. Essentially we end up with an extra term for within-household transmission (circled), which can be easily added to our current model equations (with any required adjustment for SEIR):
+
+![](images/clipboard-4124443252.jpeg)
+
+## 8th Dec
+
+- **review Claude conversation from 'Yes please make a plan' onwards. (early Nov)**
