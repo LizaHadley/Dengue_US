@@ -88,10 +88,10 @@ Next steps - Any studies that look at household crowding/size as a risk factor f
 
 ## 9th Nov - household-structured models
 
-Today I worked through Thomas House's first paper on how to add household-structure to a standard compartmental SIR model. Essentially we end up with an extra term for within-household transmission (circled), which can be easily added to our current model equations (with any required adjustment for SEIR):
+Today I worked through Thomas House's first paper on how to add household-structure to a standard compartmental SIR model. Essentially we end up with an extra term for within-household transmission (circled), which can be easily added to our current model equations (with any required adjustment for SEIR etc):
 
 ![](images/clipboard-4124443252.jpeg)
 
 ## 8th Dec
 
-- **review Claude conversation from 'Yes please make a plan' onwards. (early Nov)**
+- Review Claude conversation from 'Yes please make a plan' onwards. (Sep 28) -\> I have now done a high-level review of this. Code logic seems plausible.

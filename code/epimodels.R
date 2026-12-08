@@ -2,7 +2,7 @@
 # Household-structured dengue transmission model: human SEIR / mosquito SEI
 #
 # This file defines the dengue compartmental disease model using the odin
-# package for ODE specification. It extends Zhang et al. (2019), eqn 2.1
+# package for ODE specification. It extends Zhang et al., 2020, eqn 2.1
 # (https://doi.org/10.1016/j.idm.2019.12.004) — a human SEIR / mosquito SEI
 # vector-borne model — to two human subpopulations (community and
 # agricultural workers) sharing one mosquito population, with household-level
@@ -76,37 +76,46 @@ source('code/utils.R')
 #'
 #' @section Vector Coupling:
 #' Each mosquito bites at a fixed rate bite_rate (bites/mosquito/unit time) regardless
-#' of its own infection status. Bites are allocated across the two human
-#' subpopulations in proportion to availability sigma_j * N_j (j = c, a),
-#' where sigma_c/sigma_a are relative biting-exposure weights (e.g. sigma_a >
-#' sigma_c reflecting agricultural workers' greater outdoor exposure). This
+#' of its own infection status. Each human's share of bites is proportional to
+#' sigma_j * exposure_mult (j = c, a), where sigma_c/sigma_a are relative
+#' biting-exposure weights (e.g. sigma_a > sigma_c reflecting agricultural
+#' workers' greater outdoor exposure) and exposure_mult is the household
+#' crowding weight (see "Household/Crowding Effect" below). This
 #' is the vector-borne analogue of AgriResp's eps assortative-mixing matrix,
 #' but simpler: since there is only one shared mosquito pool (not two
 #' interacting populations of the same type), no assortativity parameter is
 #' needed — just a per-group exposure weight.
 #'
-#' \deqn{N_{eff} = \sigma_c N_c + \sigma_a N_a}
+#' Writing m = exposure_mult, n = hh_size and summing over household states:
+#' \deqn{N_{eff} = \sum m n (\sigma_c H_c + \sigma_a H_a)}
 #' \deqn{\lambda_c = \beta_{vh} bite_rate \sigma_c I_v / N_{eff}}
 #' \deqn{\lambda_a = \beta_{vh} bite_rate \sigma_a I_v / N_{eff}}
-#' \deqn{\lambda_v = \beta_{hv} bite_rate (\sigma_c I_c + \sigma_a I_a) / N_{eff}}
+#' \deqn{\lambda_v = \beta_{hv} bite_rate \sum m y (\sigma_c H_c + \sigma_a H_a) / N_{eff}}
 #'
-#' Conservation identity: lambda_c*Nc + lambda_a*Na = beta_vh*bite_rate*Iv exactly,
-#' independent of the N_eff split. With sigma_c = sigma_a and Na -> 0,
-#' lambda_c reduces exactly to Zhang's original single-population term
+#' lambda_c and lambda_a are the forces of infection on a susceptible in an
+#' uncrowded household; in a crowded household they are multiplied by m.
+#'
+#' Conservation identity: sum(m*n*(lambda_c*H_c + lambda_a*H_a)) =
+#' beta_vh*bite_rate*Iv exactly, so infectious bites received by humans equal
+#' infectious bites delivered by mosquitoes. With crowding_boost = 0 and
+#' Na = 0, lambda_c reduces exactly to Zhang's original single-population term
 #' beta_vh*bite_rate*Iv/Nc.
 #'
 #' @section Household/Crowding Effect:
-#' A 2026 index-household cohort study (Masdin, Ashall et al., Lancet Infect
-#' Dis) found that only ~29% of concurrently-infected household pairs in
+#' An index-household cohort study (Masdin et al., 2026)
+#' found that only ~29% of concurrently-infected household pairs in
 #' their cohort were genomically consistent with a shared-mosquito
 #' transmission event — most household clustering of dengue cases was NOT
 #' explained by a private within-household transmission process, and
 #' effective control required radii far larger than a household or even a
 #' typical mosquito flight range. This rules out giving each household its
 #' own mosquito sub-population. Instead, household size/crowding is modelled
-#' as an EXPOSURE MULTIPLIER on the shared vector-mediated force of
-#' infection landing on that household's susceptibles:
+#' as an EXPOSURE MULTIPLIER on how often that household's members are bitten
+#' by the shared mosquito population:
 #' \deqn{exposure\_mult(x,e,y,z) = 1 + crowding\_boost \cdot crowded(x,e,y,z)}
+#' It applies to both susceptibles (infection of humans) and infectious members
+#' (infection of mosquitoes). It redistributes bites towards crowded
+#' households; it does not increase the total number of bites.
 #' This mirrors AgriResp's tau_boost concept, but relocated onto the correct
 #' (vector-mediated) transmission pathway — there is still no direct
 #' household-to-household or within-household person-to-person term.
@@ -114,7 +123,7 @@ source('code/utils.R')
 #' crowding_boost = 0, this model's aggregate dynamics reduce exactly to a
 #' flat (non-household) two-population SEIR/SEI model.
 #'
-#' @section Deviations from Zhang et al. (2019) eqn 2.1:
+#' @section Deviations from Zhang et al., 2020, eqn 2.1:
 #' - The Wolbachia-release compartment W and all Wolbachia-specific terms
 #'   (s_h, p, s_f, D, u(t)) are dropped entirely — not relevant here. Vector
 #'   recruitment simplifies from b(N_v)*(1-s_h*p)*(S_v+E_v+I_v) to
@@ -199,13 +208,9 @@ source('code/utils.R')
 #' ```
 #'
 #' @references
-#' Zhang, X. et al. (2019). Assessing the efficacy of Wolbachia-based control
-#' strategies for dengue. Infectious Disease Modelling.
-#' https://doi.org/10.1016/j.idm.2019.12.004
+#' Zhang et al., 2020. https://doi.org/10.1016/j.idm.2019.12.004
 #'
-#' Masdin, L., Ashall, J. et al. (2026). Evaluating dengue transmission
-#' dynamics in an endemic urban setting in Viet Nam: an index-household
-#' contact cohort study. Lancet Infectious Diseases, 26, 714-25.
+#' Masdin et al., 2026.
 #'
 dengue_model_twopop <- odin::odin({
 
@@ -314,11 +319,27 @@ dengue_model_twopop <- odin::odin({
   # Force of infection (shared mosquito pool, differential bite allocation)
   # ============================================================================
 
-  N_eff <- sigma_c * Nc + sigma_a * Na
+  # Crowding makes a person more (or less) likely to be bitten, so the same
+  # exposure_mult weight must apply to both directions of transmission: the
+  # bite denominator (N_eff) and the human -> mosquito numerator (lambda_v).
+  dim(Ic_exp) <- n_states
+  dim(Nc_exp) <- n_states
+  dim(Ia_exp) <- n_states
+  dim(Na_exp) <- n_states
 
+  Ic_exp[] <- exposure_mult[i] * Ic_num[i]
+  Nc_exp[] <- exposure_mult[i] * Nc_num[i]
+  Ia_exp[] <- exposure_mult[i] * Ia_num[i]
+  Na_exp[] <- exposure_mult[i] * Na_num[i]
+
+  N_eff <- sigma_c * sum(Nc_exp) + sigma_a * sum(Na_exp)
+
+  # lambda_c / lambda_a apply to an uncrowded household; exposure_mult scales
+  # them up for crowded households in the equations below
   lambda_c <- beta_vh * bite_rate * sigma_c * Iv / N_eff
   lambda_a <- beta_vh * bite_rate * sigma_a * Iv / N_eff
-  lambda_v <- beta_hv * bite_rate * (sigma_c * Ic + sigma_a * Ia) / N_eff
+  lambda_v <- beta_hv * bite_rate *
+    (sigma_c * sum(Ic_exp) + sigma_a * sum(Ia_exp)) / N_eff
 
   # ============================================================================
   # Differential equations: Community households
