@@ -12,8 +12,8 @@
 # generate_household_state_table_dengue() / format_output_*_dengue().
 #
 # This is new, dengue-specific model code. It follows the coding conventions
-# of code/AgriResp_epimodels.R (odin household-state-array bookkeeping,
-# roxygen documentation style) but NOT its equations or parameters —
+# of epimodels.R in https://github.com/skissler/AgriResp (odin household-state-
+# array bookkeeping, roxygen documentation style) but NOT its equations or parameters —
 # AgriResp's model is directly-transmitted (respiratory) and household
 # structure there represents actual within-household contact. Dengue is
 # vector-borne; see "Household/Crowding Effect" below for how household
@@ -47,7 +47,7 @@ source('code/utils.R')
 #'
 #' These composition columns are shared/generic (not population-tagged) —
 #' the same state space is used for both c and a households, exactly as in
-#' code/AgriResp_epimodels.R. Population identity enters only via the
+#' AgriResp's household model. Population identity enters only via the
 #' state-distribution arrays Hc[]/Ha[] (number of c/a households currently in
 #' each composition state) and derived aggregates (Nc, Na, Ic, Ia, etc).
 #'
@@ -179,9 +179,15 @@ source('code/utils.R')
 #' # Generate household state table
 #' states <- generate_household_state_table_dengue(n_max = 7, crowding = TRUE)
 #'
-#' # Build init_c / init_a as vectors aligned with states$state_index, e.g.
-#' # via a dengue-specific initial-condition helper analogous to AgriResp's
-#' # make_ic_joiner() (not yet implemented — see project plan)
+#' # Household data and population sizes for one county (needs acs_data from
+#' # code/import_acs.R and naws_data from code/import_naws.R)
+#' county <- get_county_households("06019", acs_data, naws_data)
+#'
+#' # Household counts per state, all members susceptible
+#' init_c <- make_initial_households_dengue(county$hh_c, states, county$n_c,
+#'                                          fold_diff = 2)
+#' init_a <- make_initial_households_dengue(county$hh_a, states, county$n_a,
+#'                                          fold_diff = 2)
 #'
 #' mod <- dengue_model_twopop$new(
 #'   n_states = nrow(states),
