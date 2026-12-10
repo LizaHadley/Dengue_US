@@ -1,0 +1,122 @@
+---
+title: "README"
+format: html
+---
+
+# Dengue_US
+
+Modelling project for dengue transmission among agricultural workers in the United States. See `notes/Notes.Rmd` for all progress.
+
+## Repository structure
+
+- `code/` — modelling scripts and functions
+- `data/` — raw and processed data
+- `figures/` — output figures
+- `output/` — model output and results
+- `notes/` — working notes
+
+## Model
+
+We are developing a household-structured two-population human SEIR/ mosquito SEI model.
+
+Two human subpopulations - community (c) and agricultural workers (a) - each with household-indexed SEIR compartments, share a single mosquito SEI population. Transmission is vector-mediated only: there is no human-to-human (within- or between-household) transmission.
+
+### Model Structure:
+
+Each human subpopulation's households are characterized by their composition (x, e, y, z), where:
+
+- x = number of susceptible members
+
+- e = number of exposed (infected, not yet infectious) members
+
+- y = number of infectious members
+
+- z = number of recovered members
+
+- household size hh_size = x + e + y + z.
+
+Hc\[\] and Ha\[\] relate to the number of c/a households currently in each composition state. The mosquito population (Sv, Ev, Iv) is not household-indexed - it is a single shared pool feeding on both subpopulations.
+
+### Mathematical Formulation:
+
+Aggregate quantities are obtained by summing over household states (analogously for a): $$ I_c = \sum y \cdot H_c(x,e,y,z), \quad N_c = \sum hh\_size \cdot H_c(x,e,y,z), $$ $$ N_v = S_v + E_v + I_v.$$
+
+For each household composition state, the dynamics are:
+
+dH_c(x,e,y,z)/dt = Infection + Incubation + Recovery, where:
+
+- Vector-mediated infection (x -\> e): $$ \text{exposuremult}(x,e,y,z) * \lambda_c * [(x+1)H_c(x+1,e-1,y,z) - xH_c(x,e,y,z)]. $$
+
+- Incubation (e -\> y): $$ \alpha_h * [(e+1)H_c(x,e+1,y-1,z) - eH_c(x,e,y,z)] $$
+
+- Recovery (y -\> z): $$ \gamma * [(y+1)H_c(x,e,y+1,z-1) - yH_c(x,e,y,z)]  $$
+
+Note there is no xy product term (no within-household transmission term) - this is a key structural difference from AgriResp's directly-transmitted model. Mosquito equations are not household-indexed:
+
+$$ \frac{dS_v}{dt} = b_v N_v - \lambda_v S_v - \mu_v S_v, $$
+
+$$ \frac{dE_v}{dt} = \lambda_v S_v - \alpha_v E_v - \mu_v E_v, $$
+
+$$ \frac{dI_v}{dt} = \alpha_v E_v - \mu_v I_v. $$
+
+### Vector Coupling:
+
+Each mosquito bites at a fixed rate bite_rate (bites/mosquito/unit time) regardless of its own infection status. Each human's share of bites is proportional to sigma_j exposure_mult (j = c, a), where sigma_c/sigma_a are relative biting-exposure weights (e.g. sigma_a \> sigma_c reflecting agricultural workers' greater outdoor exposure) and exposure_mult is the household crowding weight (see "Household/Crowding Effect" below). This is the vector-borne analogue of AgriResp's eps assortative-mixing matrix, but simpler: since there is only one shared mosquito pool (not two interacting populations of the same type), no assortativity parameter is needed — just a per-group exposure weight. Writing m = exposure_mult, n = hh_size and summing over household states: \deqn{N_{eff} = \sum m n (\sigma_c H_c + \sigma_a H_a)} \deqn{\lambda_c = \beta_{vh} bite_rate \sigma_c I_v / N_{eff}} \deqn{\lambda_a = \beta_{vh} bite_rate \sigma_a I_v / N_{eff}} \deqn{\lambda_v = \beta_{hv} bite_rate \sum m y (\sigma_c H_c + \sigma_a H_a) / N_{eff}} lambda_c and lambda_a are the forces of infection on a susceptible in an uncrowded household; in a crowded household they are multiplied by m. Conservation identity: sum(m*n*(lambda_c*H_c + lambda_a*H_a)) = beta_vh*bite_rate*Iv exactly, so infectious bites received by humans equal infectious bites delivered by mosquitoes. With crowding_boost = 0 and Na = 0, lambda_c reduces exactly to Zhang's original single-population term beta_vh*bite_rate*Iv/Nc.
+
+### Household/Crowding Effect:
+
+An index-household cohort study (Masdin et al., 2026) found that only \~29% of concurrently-infected household pairs in their cohort were genomically consistent with a shared-mosquito transmission event — most household clustering of dengue cases was not explained by a private within-household transmission process, and effective control required radii far larger than a household or even a typical mosquito flight range. This rules out giving each household its own mosquito sub-population. Instead, household size/crowding is modelled as an EXPOSURE MULTIPLIER on how often that household's members are bitten by the shared mosquito population: \deqn{exposure\_mult(x,e,y,z) = 1 + crowding\_boost \cdot crowded(x,e,y,z)} It applies to both susceptibles (infection of humans) and infectious members (infection of mosquitoes). It redistributes bites towards crowded households; it does not increase the total number of bites. This mirrors AgriResp's tau_boost concept, but relocated onto the correct (vector-mediated) transmission pathway — there is still no direct household-to-household or within-household person-to-person term. crowding_boost is not yet parameterized/calibrated; with crowding_boost = 0, this model's aggregate dynamics reduce exactly to a flat (non-household) two-population SEIR/SEI model.
+
+### Deviations from Zhang et al., 2020, eqn 2.1:
+
+- The Wolbachia-release compartment W and all Wolbachia-specific terms (s_h, p, s_f, D, u(t)) are dropped entirely — not relevant here. Vector recruitment simplifies from b(N_v)*(1-s_h*p)*(S_v+E_v+I_v) to b_v*(S_v+E_v+I_v) (see next point). - b(N_v) is taken as a constant per-capita rate b_v (not density-dependent): the mosquito population grows/shrinks/stays flat depending on b_v vs mu_v. - No human demography (no mu_h term): human compartments only exchange internally (S-\>E-\>I-\>R). Not important on the simulation timescale of interest, and household bookkeeping cannot naturally accommodate demographic turnover between household-size classes (matches AgriResp's own household model, which also has no demography). Mosquito demography (mu_v, b_v) IS retained, since mosquito lifespan (\~1-2 weeks) is short relative to the outbreak timescale. - An explicit human recovered compartment (R, via z) is tracked. - Extended to two human subpopulations (c, a) sharing one mosquito pool, per AgriResp's community/agricultural-worker structure.
+
+### Naming:
+
+Progression rates use `alpha_h`/`alpha_v` rather than kappa or epsilon. AgriResp already uses `eps` for its assortativity/mixing parameter (a distinct concept from an incubation/progression rate) — reusing epsilon/kappa here for a different meaning risked confusion between the two model files in this repo, so `alpha` was chosen instead. Household composition columns (x, e, y, z) extend AgriResp's own x/y/z (S/I/R) letters, avoiding `i` (odin's implicit vectorized-array index).
+
+### Parameters:
+
+\describe{
+#'   \item{alpha_h}{Human incubation rate (E->I) = 1 / intrinsic incubation period}
+#'   \item{gamma}{Human recovery rate = 1 / infectious period}
+#'   \item{mu_v}{Mosquito death rate = 1 / mosquito lifespan}
+#'   \item{alpha_v}{Mosquito incubation rate = 1 / extrinsic incubation period (EIP)}
+#'   \item{b_v}{Mosquito per-capita recruitment rate}
+#'   \item{beta_vh}{Transmission probability per infectious bite, mosquito -> human}
+#'   \item{beta_hv}{Transmission probability per infectious bite, human -> mosquito}
+#'   \item{bite_rate}{Mosquito biting rate (bites per mosquito per unit time)}
+#'   \item{sigma_c, sigma_a}{Relative biting-exposure weights for community / agricultural workers}
+#'   \item{n_states}{Number of household composition states}
+#'   \item{x[], e[], y[], z[]}{Household composition vectors (shared across c, a)}
+#'   \item{hh_size[]}{Household sizes}
+#'   \item{crowded[]}{Crowding indicator (0 or 1) for each state}
+#'   \item{inf_index[]}{Source state index for x->e (infection) inflow}
+#'   \item{prog_index[]}{Source state index for e->y (progression) inflow}
+#'   \item{rec_index[]}{Source state index for y->z (recovery) inflow}
+#'   \item{init_c[], init_a[]}{Initial household-state distributions for c, a}
+#'   \item{crowding_boost}{Additional exposure multiplier for crowded households (0 = no effect)}
+#'   \item{Sv0, Ev0, Iv0}{Initial mosquito compartment sizes}
+#' }
+
+### Typical Usage:
+
+```{r}
+# Generate household state table states
+generate_household_state_table_dengue(n_max = 7, crowding = TRUE) # Household data and population sizes for one county (needs acs_data from code/import_acs.R and naws_data from code/import_naws.R) 
+county <- get_county_households("06019", acs_data, naws_data) # Household counts per state, all members susceptible 
+init_c <- make_initial_households_dengue(county$hh_c, states, county$n_c, fold_diff = 2) 
+init_a <- make_initial_households_dengue(county$hh_a, states, county$n_a, fold_diff = 2) 
+mod <- dengue_model_twopop$new(
+  n_states = nrow(states), x = states$x, e = states$e, y = states$y, z = states$z, 
+  hh_size = states$hh_size, crowded = states$crowded, inf_index = states$inf_index, 
+  prog_index = states$prog_index, rec_index = states$rec_index, init_c = init_c, 
+  init_a = init_a, alpha_h = 1/5.5, gamma = 1/5, mu_v = 1/14, alpha_v = 1/10, 
+  b_v = 1/14, beta_vh = 0.3, beta_hv = 0.3, bite_rate = 0.3, sigma_c = 1, 
+  sigma_a = 2, crowding_boost = 0, Sv0 = 100000, Ev0 = 0, Iv0 = 10) 
+times <- seq(0, 365, by = 1) 
+# NOTE: use as.data.frame() (not data.frame() directly on the matrix) to avoid check.names mangling "Hc\[1\]" -\> "Hc.1." in the column names. 
+out <- as_tibble(as.data.frame(mod$run(times))) 
+epidf_hh <- format_output_hh_dengue(out, states) 
+epidf_indiv <- format_output_indiv_dengue(out, states)
+```
