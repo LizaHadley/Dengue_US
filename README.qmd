@@ -23,41 +23,54 @@ Two human subpopulations - community (c) and agricultural workers (a) - each wit
 
 ### Model Structure:
 
-Each human subpopulation's households are characterized by their composition (x, e, y, z), where:
+Each human subpopulation's households are characterized by their composition (`x, e, y, z`), where:
 
-- x = number of susceptible members
+- `x` = number of susceptible members
 
-- e = number of exposed (infected, not yet infectious) members
+- `e` = number of exposed (infected, not yet infectious) members
 
-- y = number of infectious members
+- `y` = number of infectious members
 
-- z = number of recovered members
+- `z` = number of recovered members
 
-- household size hh_size = x + e + y + z.
+- household size `hh_size = x + e + y + z`.
 
-Hc\[\] and Ha\[\] relate to the number of c/a households currently in each composition state. The mosquito population (Sv, Ev, Iv) is not household-indexed - it is a single shared pool feeding on both subpopulations.
+`Hc[]` and `Ha[]` relate to the number of c/a households currently in each composition state. The mosquito population (`Sv, Ev, Iv`) is not household-indexed - it is a single shared pool feeding on both subpopulations.
 
 ### Mathematical Formulation:
 
-Aggregate quantities are obtained by summing over household states (analogously for a): $$ I_c = \sum y \cdot H_c(x,e,y,z), \quad N_c = \sum hh\_size \cdot H_c(x,e,y,z), $$ $$ N_v = S_v + E_v + I_v.$$
+Aggregate quantities are obtained by summing over household states (analogously for a): $$ S_c = \sum x \, H_c(x,e,y,z), \quad E_c = \sum e \, H_c(x,e,y,z), \quad I_c = \sum y \, H_c(x,e,y,z), \quad R_c = \sum z \, H_c(x,e,y,z), \quad $$ $$ N_c = \sum hh\_size \, H_c(x,e,y,z), \quad N_v = S_v + E_v + I_v.$$
 
 For each household composition state, the dynamics are:
 
-dH_c(x,e,y,z)/dt = Infection + Incubation + Recovery, where:
+$\frac{dH_c(x,e,y,z)}{dt}$ = Infection + Incubation + Recovery, where:
 
-- Vector-mediated infection (x -\> e): $$ \text{exposuremult}(x,e,y,z) * \lambda_c * [(x+1)H_c(x+1,e-1,y,z) - xH_c(x,e,y,z)]. $$
+- Vector-mediated infection/ random transmission (x -\> e): $$ m * \lambda_c * [(x+1)H_c(x+1,e-1,y,z) - xH_c(x,e,y,z)]. $$
 
 - Incubation (e -\> y): $$ \alpha_h * [(e+1)H_c(x,e+1,y-1,z) - eH_c(x,e,y,z)] $$
 
 - Recovery (y -\> z): $$ \gamma * [(y+1)H_c(x,e,y+1,z-1) - yH_c(x,e,y,z)]  $$
 
-Note there is no xy product term (no within-household transmission term) - this is a key structural difference from AgriResp's directly-transmitted model. Mosquito equations are not household-indexed:
+These equations are a natural extension of the household dynamics from House & Keeling et al., 2008 - see `notes/Notes.Rmd` for workings (9th Nov 2026 entry, scanned-in image, equation star). We have an additional process of incubation (due to SEIR structure), but no process of within-household transmission (no xy product term). Random transmission is driven by I_v (captured in the $\lambda_c$ term), and is further scaled/multiplied by a household crowding 'exposure multiplier' term $m$ (dependent on level of crowding $q \in \{0,1\}$).
+
+Using the summations for the aggregate quantities and differentiating each definition, we then produce SEIR model equations for our two-pop household Dengue model (analogously for a):
+
+$$ 
+\begin{aligned}
+\frac{dS_{cq}}{dt} &= -m_q \lambda_c S_{cq}, \\
+\frac{dE_{cq}}{dt} &= m_q \lambda_c S_{cq} - \alpha_h E_{cq}, \\
+\frac{dI_{cq}}{dt} &= \alpha_h E_{cq} - \gamma I_{cq}, \\
+\frac{dR_{cq}}{dt} &= \gamma I_{cq}; \\
+\end{aligned}
+$$ where $m_q$ is the household-crowding exposure multiplier, $\lambda_{c} = \beta_{vc} k_c I_v$, and $k_c$ is the biting rate of community humans (analogously for a).
+
+Finally, the mosquito equations are not household-indexed:
 
 $$ \frac{dS_v}{dt} = b_v N_v - \lambda_v S_v - \mu_v S_v, $$
 
 $$ \frac{dE_v}{dt} = \lambda_v S_v - \alpha_v E_v - \mu_v E_v, $$
 
-$$ \frac{dI_v}{dt} = \alpha_v E_v - \mu_v I_v. $$
+$$ \frac{dI_v}{dt} = \alpha_v E_v - \mu_v I_v; $$ where $\lambda_v = \sum_q m_q (\beta_{av} k_a I_{aq} + \beta_{cv} k_c I_{cq})$.
 
 ### Vector Coupling:
 
@@ -103,7 +116,7 @@ Progression rates use `alpha_h`/`alpha_v` rather than kappa or epsilon. AgriResp
 
 ```{r}
 # Generate household state table states
-generate_household_state_table_dengue(n_max = 7, crowding = TRUE) # Household data and population sizes for one county (needs acs_data from code/import_acs.R and naws_data from code/import_naws.R) 
+states <- generate_household_state_table_dengue(n_max = 7, crowding = TRUE) # Household data and population sizes for one county (needs acs_data from code/import_acs.R and naws_data from code/import_naws.R) 
 county <- get_county_households("06019", acs_data, naws_data) # Household counts per state, all members susceptible 
 init_c <- make_initial_households_dengue(county$hh_c, states, county$n_c, fold_diff = 2) 
 init_a <- make_initial_households_dengue(county$hh_a, states, county$n_a, fold_diff = 2) 

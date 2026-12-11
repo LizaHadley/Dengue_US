@@ -86,21 +86,23 @@ First questions for tomorrow:
 
 Next steps - Any studies that look at household crowding/size as a risk factor for Dengue? Is there an association in the literature?
 
-## 9th Nov - household-structured models
+## 9th Nov 2026 - household-structured models
 
-Today I worked through Thomas House's first paper on how to add household-structure to a standard compartmental SIR model. Essentially we end up with an extra term for within-household transmission (circled), which can be easily added to our current model equations (with any required adjustment for SEIR etc):
+Today I worked through Thomas House's first paper on how to add household-structure to a standard compartmental SIR model (<https://doi.org/10.1016/j.mbs.2008.01.011>). Essentially we end up with an extra term for within-household transmission (circled), which can be easily added to our current model equations (with any required adjustment for SEIR etc):
 
 ![](images/clipboard-4124443252.jpeg)
 
 ## 8th Dec (LH)
 
 - Review Claude conversation from 'Yes please make a plan' onwards. (Sep 28) -\> I have now done a high-level review of recent Claude conversation from 'Yes please make a plan' onwards (Sep 28). Code logic seems plausible.
-- I've now made some progress with the code, with a heavy lift from LLMs. We have a dengue model up and running with some toy parameter values. **This will need thorough review before taking forward, as the original AgriResp code base was adapted almost entirely by Claude. Please review the full model and make any necessary changes.**
+- I've now made some progress with the code, with a heavy lift from LLMs. We have a dengue model up and running with some toy parameter values. **This will need review before taking forward, as the original AgriResp code base was adapted almost entirely by Claude.** Please review the full model and make any necessary changes.
 
-**Where things stand (summary drafted by Claude):** The dengue model is in `code/epimodels.R`: human SEIR and mosquito SEI (Zhang et al., 2020, eqn 2.1), with community and agricultural populations sharing one mosquito pool. Unlike the 9th Nov workings, it has no within-household transmission term, because dengue spreads through mosquitoes; household structure only enters as optional extra biting in crowded homes. The ACS and NAWS imports reproduce the household figures in Stephen's preprint, and toy parameter values are in `code/config.R`. **Results are not realistic yet:** dengue is not endemic in the US but several values come from endemic settings, the current R0 of about 2.1 is far too high, rates are constant (no seasonality), and its currently unclear for how infection risk differs between the two groups.
+**Where things stand (summary drafted by Claude):** The dengue model is in `code/epimodel.R`: human SEIR and mosquito SEI (Zhang et al., 2020, eqn 2.1), with community and agricultural populations sharing one mosquito pool. Unlike the 9th Nov workings, it has no within-household transmission term, because dengue spreads through mosquitoes; household structure only enters as optional extra biting in crowded homes. The ACS and NAWS imports reproduce the household figures in Stephen's preprint, and toy parameter values are in `code/config.R`. **Results are not realistic yet:** dengue is not endemic in the US but several values come from endemic settings, the current R0 of about 2.1 is far too high, rates are constant (no seasonality), and its currently unclear for how infection risk differs between the two groups.
 
 For next steps to produce a working model, see the handover doc and/or [GitHub Issue #1](https://github.com/LizaHadley/Dengue_US/issues/1).
 
 ## 10th Dec (LH)
 
 Working through Claude's code line-by-line - first through the README.Qmd (currently up to 'Mathematical Formulation' section). Then will work through epimodel.R.
+
+Now up to 'Vector Coupling'.
